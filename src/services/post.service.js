@@ -1,14 +1,14 @@
 //1
 
+import * as repo from "../repositories/post.repositories.js";
+
 class PostService {
     async createPost(author,date) {
-        //TODO add post. data
-        throw new Error('not implemented')
+        return await repo.createPost({author, ...date});
     }
 
      async getPostById(id) {
-        //todo return post by id
-        throw new Error('not implemented')
+        return await repo.getPostById(id);
      }
 
      async addLike(postId) {
