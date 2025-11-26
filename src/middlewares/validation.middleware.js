@@ -1,27 +1,31 @@
-import Joi from 'joi'
-import { ApiError } from './error.middleware.js'
+import Joi from 'joi';
 
 const schemas = {
     createPost: Joi.object({
-    title: Joi.string().required(),
-       content: Joi.string().required(),
+        title: Joi.string().required(),
+        content: Joi.string().required(),
         tags: Joi.array().items(Joi.string())
-})
+    })
 }
 
 const validate = schemaName => (req, res, next) => {
-    const schema = schemas[schemaName]
-    if (!schema) {
-        return next(new ApiError(`Schema not found: ${schemaName}`, 500))
+    const schema = schemas[schemaName];
+
+    if(!schema) {
+        return next(new Error(`Schema ${schemaName} not found`))
     }
 
     const { error } = schema.validate(req.body);
-    if (error) {
-        // Pass validation error to the global error handler
-        return next(new ApiError(error.details[0].message, 400))
+    if(error) {
+        return res.status(400).send({
+            message: error.details[0].message,
+            code: 400,
+            status: 'Bad request',
+            path: req.path
+        });
     }
 
     return next();
 }
 
-export default validate
+export default validate;

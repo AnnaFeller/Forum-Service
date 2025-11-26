@@ -1,48 +1,63 @@
 //1
 
-import * as repo from "../repositories/post.repositories.js";
+import postRepository from '../repositories/post.repositories.js';
 
 class PostService {
-    async createPost(author,date) {
-        return await repo.createPost({author, ...date});
+    async createPost(author, data) {
+        return await postRepository.createPost({...data, author});
     }
 
-     async getPostById(id) {
-        return await repo.getPostById(id);
-     }
+    async getPostById(id) {
+        const post = await postRepository.findPostById(id);
+        if (!post) {
+            throw new Error(`Post with id ${id} not found`)
+        }
+        return post;
+    }
 
-     async addLike(postId) {
-        //todo add like to post by id
-        throw new Error('not implemented')
-     }
+    async addLike(postId) {
+        const post = await postRepository.addLike(postId);
+        if (!post) {
+            throw new Error(`Post with id ${postId} not found`)
+        }
+        return post;
+    }
 
-     async getPostByAuthor(author) {
-        //  Todo return post by author
-        throw new Error('not implemented')
-     }
+    async getPostsByAuthor(author) {
+        const post = await postRepository.getPostsByAuthor(author);
+        if (!post) {
+            throw new Error(`Post with id ${author} not found`)
+        }
+        return post;
+    }
 
-     async addComment(postId, commenter,message) {
-     //todo add comment to post by id
-        throw new Error('not implemented')
-     }
-     async deletePost(postId) {
-     //todo delete post by id
-        throw new Error('not implemented')
-     }
-     async getPostByTags(tagsString) {
-  //todo find post by id
-        throw new Error('not implemented')
-     }
+    async addComment(postId, commenter, message) {
+       const post = await postRepository.addComment(postId, commenter, message);
+       if (!post) {
+           throw new Error(`Post with id ${postId} not found`)
+       }
+       return post;
+    }
 
-     async getPostsByPeriod(dateFrom, dateTo) {
-        //todo post by period
-        throw new Error('not implemented')
-     }
-     async updatePost(postId,date) {
-        //todo update post
-        throw new Error('not implemented')
-     }
+    async deletePost(postId) {
+        const post = await postRepository.deletePost(postId);
+        if (!post) {
+            throw new Error(`Post with id ${postId} not found`)
+        }
+        return post;
+    }
+
+    async getPostsByTags(tagsString) {
+        return await postRepository.getPostsByTags(tagsString);
+    }
+
+    async getPostsByPeriod(dateFrom, dateTo) {
+        return await postRepository.getPostsByPeriod(dateFrom, dateTo);
+    }
+
+    async updatePost(postId, data) {
+        return await postRepository.updatePost(postId, data);
+    }
 }
 
 export default new PostService()
-

@@ -1,26 +1,47 @@
-import mongoose from "mongoose";
+import {Schema, model, Types} from 'mongoose';
+import commentSchema from "./comment.model.js";
 
-const commentSchema =new mongoose.Schema({
-    user:{type:String,required:true},
-    message:{type:String,required:true},
-    dateCreated:{type:Date,default:Date.now},
-    likes:{type:Number,default:0},
-})
-
-
-const postSchema = new mongoose.Schema({
-    _id:{type:Number, required: true},
-    title:{type:String, required: true},
-    content:{type:String, required: true},
-    author:{type:String,required: true},
-    dateCreated:{type:Date, default: Date.now},
-    tags:{
-        type:[String],
-        required:true,
+const postSchema = new Schema({
+    _id: {
+        type: String,
+        default: () => new Types.ObjectId().toHexString()
     },
-    likes:{type:Number,default:0},
-    comments:{type:[commentSchema],default:{}},
+    title: {
+        type: String,
+        required: true
+    },
+    content: {
+        type: String,
+        required: true
+    },
+    author: {
+        type: String,
+        required: true
+    },
+    dateCreated: {
+        type: Date,
+        default: Date.now
+    },
+    tags: {
+        type: [String],
+        default: []
+    },
+    likes: {
+        type: Number,
+        default: 0
+    },
+    comments: {
+        type: [commentSchema],
+        default: []
+    }
+}, {
+    versionKey: false,
+    toJSON: {
+        transform: (doc, ret) => {
+            ret.id = ret._id;
+            delete ret._id;
+        }
+    }
 })
 
-const Post = mongoose.model("Post",postSchema)
-export default Post
+export default model('Post', postSchema, 'posts');
