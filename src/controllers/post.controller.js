@@ -27,61 +27,67 @@ class PostController {
             return next(error);
         }
     }
-    async updatePost(req, res, next){
-        try{
-            const post = await postService.updatePost(req.params.id, req.body);
-        return res.json(post);
-        }catch (error) {
-            return next(error);
-        }
 
-    }
-
-    async getPostsByAuthor(req, res, next){
-        try{
-            const post = await postService.getPostsByAuthor(req.params.author);
-            return res.json(post);
-        }catch (error) {
-            return next(error);
-        }
-    }
-    async addLike(req, res, next){
+    async addLike(req, res, next) {
         try {
-            const post = await postService.addLike(req.params.id);
-            return res.json(post);
-        }catch (error) {
-            return next(error);
+            await postService.addLike(req.params.id);
+            return res.sendStatus(204);
+        } catch (err) {
+            return next(err);
         }
     }
 
-    async addComment(req, res, next){
-try {
-    const post = await postService.addComment(req.params.id, commenter, message);
-    return res.json(post);
-}catch (error) {
-    return next(error);
-}
-    }
-
-    async getPostsByTags(req, res, next){
-        try{
-            const tags = req.params.tags;
-            const post = await postService.getPostsByTags(tags);
-            return res.json(post);
-        }catch (error) {
-            return next(error);
+    async getPostsByAuthor(req, res, next) {
+        try {
+            const posts = await postService.getPostsByAuthor(req.params.author);
+            return res.json(posts);
+        } catch (err) {
+            return next(err);
         }
     }
+
+    async addComment(req, res, next) {
+        try {
+            const post = await postService.addComment(req.params.id, req.params.commenter, req.body.message);
+            return res.json(post);
+        } catch (err) {
+            return next(err);
+        }
+    }
+
+    async getPostsByTags(req, res, next) {
+        let values;
+        if (Array.isArray(req.query.values)) {
+            values = req.query.values.reduce((acc, item) => acc + ',' + item);
+        } else {
+            values = req.query.values;
+        }
+        try {
+            const posts = await postService.getPostsByTags(values);
+            return res.json(posts);
+        } catch (err) {
+            return next(err);
+        }
+    }
+
     async getPostsByPeriod(req, res, next) {
-        try{
-            const {from, to} = req.query;
-            const post = await postService.getPostsByPeriod(from, to);
-            return res.json(post);
-        }catch (error) {
-            return next(error);
+        try {
+            const {dateFrom, dateTo} = req.query;
+            const posts = await postService.getPostsByPeriod(dateFrom, dateTo);
+            return res.json(posts);
+        } catch (err) {
+            return next(err);
         }
     }
 
+    async updatePost(req, res, next) {
+        try {
+            const post = await postService.updatePost(req.params.id, req.body);
+            return res.json(post);
+        } catch (err) {
+            return next(err);
+        }
     }
+}
 
 export default new PostController()

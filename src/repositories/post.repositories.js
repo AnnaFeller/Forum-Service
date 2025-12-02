@@ -13,38 +13,32 @@ class PostRepository {
     async deletePost(id) {
         return Post.findByIdAndDelete(id);
     }
-    async updatePost(id, postData){
-        return Post.findByIdAndUpdate(id,postData,{new:true})
-    }
-    async addLike(postId){
-        return Post.findByIdAndUpdate(
-            postId,
-            {$inc: {likes: 1}},
-            {new: true}
-        )
-    }
-    async getPostsByAuthor(author){
-        return Post.find({author:author})
-    }
-    async addComment(postId, commenter, message){
-        return Post.findByIdAndUpdate(postId,
-            {
-                $push:{comments:{user:commenter, message, dateCreated: new Date()}
-            }
-    },{new:true})}
 
-    async getPostsByTags(tagsString){
-        const tags = tagsString.split(',');
-        return Post.find({ tags: { $in: tags } });
+    async addLike(id) {
+        return Post.findByIdAndUpdate(id, {$inc: {likes: 1}}, {new: true});
     }
 
-    async getPostsByPeriod(dateFrom, dateTo) {
-        return Post.find({
-            dateCreated: {
-                $gte: new Date(dateFrom),
-                $lte: new Date(dateTo)
-            }
-        });
+    async findPostByAuthor(author) {
+        return Post.find({author: new RegExp(`^${author}$`, 'i')});
+    }
+
+    async addComment(id, comment) {
+        return Post.findByIdAndUpdate(id, {$push: {comments: comment}}, {new: true});
+    }
+
+    async findPostsByTags(tags) {
+        const regexConditions = tags.map(tag => ({
+            tags: new RegExp(`^${tag}$`, 'i')
+        }));
+        return Post.find({$or: regexConditions});
+    }
+
+    async findPostsByPeriod(dateFrom, dateTo) {
+        return Post.find({dateCreated: {$gte: dateFrom, $lte: dateTo}});
+    }
+
+    async updatePost(id, updateData) {
+        return Post.findByIdAndUpdate(id, updateData, {new: true});
     }
 }
 
