@@ -1,51 +1,79 @@
-import userRepository from '../repositories/userAccount.repositories.js';
+import userAccountRepository from '../repositories/userAccount.repositories.js';
+import bcrypt from "bcrypt";
+
+const rolesValid = ["USER", "MODERATOR", "ADMIN"];
 
 class UserAccountService {
-
-    async register (user){
-            const users = await userRepository.register(user);
-            if (!user) {
-                throw new Error(`Failed to register user ${user.login}`);
-            }
-            return user;
-
-    }
-    // async login (user){}
-
-    async getUser(user) {
-        const users = await userRepository.getUser(user);
-        if (!user) {
-            throw new Error(`User with login ${user} not found`);
+    async register(user) {
+        try {
+            return await userAccountRepository.addUser(user);
+        } catch (e) {
+            console.log(e);
+            throw new Error('User with this login already exists');
         }
-        return user;
     }
-    async updateUser(login, user) {
-        const users = await userRepository.updateUser(login, user);
-        if (!users) {
+
+    async getUser(login) {
+        const userAccount =
+            await userAccountRepository.findUser(login);
+        if (!userAccount) {
             throw new Error(`User with login ${login} not found`);
         }
-        return users;
+        return userAccount;
     }
 
-    async removeUser(login){
-        const deletedUser = await userRepository.removeUser(login);
-        if (!deletedUser) {
+    async removeUser(login) {
+        const userAccount =
+            await userAccountRepository.removeUser(login);
+        if (!userAccount) {
             throw new Error(`User with login ${login} not found`);
         }
-        return deletedUser;
+        return userAccount;
     }
 
+    async updateUser(login, user,newUser) {
+      if(newUser._id !== login && !newUser.roles.includes('ADMIN')) {
+          throw new Error('Can update only your profile ');
+      }
 
-    async changeRole(login, role, isAddRole){
-        const updatedUser = await userRepository.changeRole(login, role, isAddRole);
-        if (!updatedUser) {
+        const userAccount = await userAccountRepository.updateUser(login, user);
+        if (!userAccount) {
             throw new Error(`User with login ${login} not found`);
         }
-        return updatedUser;
+        return userAccount;
     }
 
 
-    // async changePassword(login, newPassword){}
+    async changeRoles(login, role, isAddRole) {
+        role = role.toUpperCase();
 
+        if (!rolesValid.includes(role)) {
+            throw new Error(`Allowed to user , moderator and admin `);
+        }
+
+        let userAccount;
+        if (isAddRole) {
+            userAccount = await userAccountRepository.addRole(login, role);
+        } else {
+            userAccount = await userAccountRepository.removeRole(login, role);
+        }
+        if (!userAccount) {
+            throw new Error(`User with login ${login} not found`);
+        }
+        const {roles, userName = login} = userAccount;
+        return {roles, login: userName};
+    }
+
+    async changePassword(login, newPassword, oldPassword) {
+        const userAccount = await userAccountRepository.findUser(login);
+        if (!userAccount) {
+            throw new Error(`User with login ${login} not found`);
+        }
+        const valid = await bcrypt.compare(oldPassword, userAccount.password);
+        if (!valid) {
+            throw new Error(`old`);
+        }
+    }
 }
-export default new UserAccountService ();
+
+export default new UserAccountService();

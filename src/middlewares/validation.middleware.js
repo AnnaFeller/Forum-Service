@@ -15,8 +15,8 @@ const schemas = {
         tags: Joi.array().items(Joi.string())
     }),
     dateFormat: Joi.object({
-        dateFrom: Joi.data().iso().required(),
-        dateTo: Joi.data().iso().required(),
+        dateFrom: Joi.date().iso().required(),
+        dateTo: Joi.date().iso().required(),
 
     }),
 }

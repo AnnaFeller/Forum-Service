@@ -1,62 +1,83 @@
-import userAccountService from '../services/userAccount.service.js'
-
+import userAccountService from "../services/userAccount.service.js";
 
 class UserAccountController {
     async register(req, res, next) {
         try {
-            const account = await userAccountService.register( req.body);
-            return res.status(200).json(account);
-        } catch (error) {
-            return next(error);
+            const userAccount = await userAccountService.register(req.body);
+            return res.status(201).json(userAccount);
+        } catch (err) {
+            return next(err);
         }
     }
 
-    async getUser(req, res, next) {
+    async login(req, res, next) {
+        // TODO login in controller
+    }
+
+    async deleteUser(req, res, next) {
         try {
-            const account = await userAccountService.getUser(req.params.user);
-            return res.json(account);
-        } catch (error) {
-            return next(error);
+            const userAccount = await userAccountService.removeUser(req.params.user);
+            return res.json(userAccount);
+        } catch (err) {
+            return next(err);
         }
     }
 
     async updateUser(req, res, next) {
         try {
-            const account = await userAccountService.updateUser(req.params.user, req.body);
-            return res.json(account);
-        } catch (error) {
-            return next(error);
+            const userAccount = await userAccountService.updateUser(req.params.user, req.body);
+            return res.json(userAccount);
+        } catch (err) {
+            return next(err);
         }
     }
 
-    async removeUser(req, res, next) {
+    async addRole(req, res, next) {
         try {
-const account = await userAccountService.removeUser(req.params.user);
-return res.json(account);
-        } catch (error) {
-            return next(error);
+            const newUser =req.user;
+            if(!["ADMIN", "MODERATOR"].includes(newUser.roles[0])) {
+                return res.status(403).json({message:'only admin or moderator'})
+            }
+        const {user, role} = req.params;
+            const userRoles = await userAccountService.changeRoles(user, role, true);
+            return res.json(userRoles);
+        } catch (err) {
+            return next(err);
         }
     }
 
-    async changeRole(req, res, next) {
+    async deleteRole(req, res, next) {
         try {
-            const { login, role } = req.params;
-            const { isAddRole } = req.body;
-            const account = await userAccountService.changeRole(login, role, isAddRole);
-            return res.status(200).json(account);
-        } catch (error) {
-            return next(error);
+            const newUser =req.user;
+            if(!["ADMIN", "MODERATOR"].includes(newUser.roles[0])) {
+                return res.status(403).json({message:'only admin or moderator'})
+            }
+        const {user, role} = req.params;
+            const userRoles = await userAccountService.changeRoles(user, role, false);
+            return res.json(userRoles);
+        } catch (err) {
+            return next(err);
         }
     }
 
     async changePassword(req, res, next) {
-        //todo
+       try {
+           const {login, oldPassword,newPassword} = req.body;
+           const userAccount = await userAccountService.changePassword(login, oldPassword, newPassword);
+     return res.json(userAccount);
+       }catch (err){
+           return next(err);
+       }
     }
-    async login(req, res, next) {
-        //todo
+
+    async getUser(req, res, next) {
+        try {
+            const userAccount = await userAccountService.getUser(req.params.user);
+            return res.json(userAccount);
+        } catch (err) {
+            return next(err);
+        }
     }
-
-
-
 }
+
 export default new UserAccountController();

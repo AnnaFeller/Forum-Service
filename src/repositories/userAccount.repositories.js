@@ -1,45 +1,39 @@
-import User from '../models/userAccount.model.js'
+import UserAccount from '../models/userAccount.model.js';
+import bcrypt from "bcrypt";
 
-class userRepository {
-    async register(user) {
-        const users = new User(user);
-        return users.save();
+class UserAccountRepository {
+    async addUser(user) {
+        const userAccount = new UserAccount(user);
+        return userAccount.save();
     }
 
-    async getUser(user) {
-        return User.findOne({user})
+    async findUser(login) {
+        return UserAccount.findById(login);
     }
 
-    async updateUser(user,login) {
-return User.findOneAndUpdate({user},login,{new:true})
+    async removeUser(login) {
+        return UserAccount.findByIdAndDelete(login);
     }
 
-    async removeUser(user) {
-        return User.findOneAndDelete({ login });
-
+    async updateUser(login, user) {
+        return UserAccount.findByIdAndUpdate(login, user, {new: true});
     }
 
-    async changeRole(login, role, isAddRole) {
-        if (isAddRole) {
-            return User.findOneAndUpdate(
-                { login },
-                { $addToSet: { roles: role } },
-                { new: true }
-            );
-        } else {
-            return User.findOneAndUpdate(
-                { login },
-                { $pull: { roles: role } },
-                { new: true }
-            );
-        }
+    async addRole(login, role) {
+        return UserAccount.findByIdAndUpdate(login, {$addToSet: {roles: role}}, {new: true});
     }
 
+    async removeRole(login, role) {
+        return UserAccount.findByIdAndUpdate(login, {$pull: {roles: role}}, {new: true});
+    }
 
-    // async changePassword(login, newPassword){}
-    // async login(login){}
+    async changePassword(login, password) {
+        const salt = await bcrypt.genSalt(12);
+        const hashedPass = await bcrypt.hash(password, salt);
+        return UserAccount.findByIdAndUpdate(login, {password: hashedPass}, {new: true});
 
+    }
 
 }
 
-export default userRepository();
+export default new UserAccountRepository();

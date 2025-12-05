@@ -1,4 +1,4 @@
-import postRepository from '../repositories/post.repository.js';
+import postRepository from '../repositories/post.repositories.js';
 
 class PostService {
     async createPost(author, data) {
