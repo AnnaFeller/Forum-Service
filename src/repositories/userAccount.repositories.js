@@ -1,5 +1,4 @@
 import UserAccount from '../models/userAccount.model.js';
-import bcrypt from "bcrypt";
 
 class UserAccountRepository {
     async addUser(user) {
@@ -15,7 +14,7 @@ class UserAccountRepository {
         return UserAccount.findByIdAndDelete(login);
     }
 
-    async updateUser(login, user) {
+    async updateUser(login, user){
         return UserAccount.findByIdAndUpdate(login, user, {new: true});
     }
 
@@ -28,12 +27,12 @@ class UserAccountRepository {
     }
 
     async changePassword(login, password) {
-        const salt = await bcrypt.genSalt(12);
-        const hashedPass = await bcrypt.hash(password, salt);
-        return UserAccount.findByIdAndUpdate(login, {password: hashedPass}, {new: true});
-
+        const user = await UserAccount.findById(login);
+        if(user){
+            user.password = password;
+            return await user.save();
+        }
     }
-
 }
 
 export default new UserAccountRepository();
